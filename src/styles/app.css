@@ -1,0 +1,100 @@
+/*
+ * The landing's stylesheet.
+ *
+ * Order matters: Tailwind first, then the park tokens. The token file defines
+ * `@theme inline` (so `bg-card` and friends exist as utilities) and the
+ * `:root` / `.dark` values they resolve to. Importing the tokens first would
+ * leave `@theme` unavailable to the utilities compiled below it.
+ */
+@import "tailwindcss";
+@import "./tokens.css";
+
+/*
+ * Fonts, self-hosted and named exactly as the token stack expects.
+ *
+ * Two things are deliberate here. First, the family names are `Inter` and
+ * `JetBrains Mono`, not the `… Variable` names @fontsource's own stylesheet
+ * uses: the token file is the single source of truth and it says `Inter`, so
+ * the landing adapts to the tokens rather than the tokens to the landing.
+ * Second, only the Latin and Cyrillic subsets ship. The package also carries
+ * Greek, Vietnamese and Cyrillic-extended faces — 500 KB of glyphs no page here
+ * renders, sent to phones on a tunnel. A page in another script adds the face it
+ * needs; the browser only downloads what `unicode-range` matches anyway, but the
+ * build should not hand it the choice.
+ */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* A landing page is read, not operated: the only motion is the theme
+   * transition, and it must not fight a user who asked for less. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

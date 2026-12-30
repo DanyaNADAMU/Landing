@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "title": "nada.mu — a small park of services",
+    "description": "Files, mail, expiring secrets and calls, running on hardware we own. Invitation only, no trackers, no advertising company in the middle."
+  },
+  "nav": {
+    "services": "Services",
+    "principles": "Principles",
+    "signin": "Sign in",
+    "skip": "Skip to content"
+  },
+  "hero": {
+    "eyebrow": "nada.mu",
+    "title": "A small park of services",
+    "lead": "Files, mail, secrets that expire and rooms to talk in — on hardware we own, reachable from anywhere, with nothing measured and nothing sold.",
+    "primary": "Sign in",
+    "secondary": "See what is here"
+  },
+  "services": {
+    "title": "What is here",
+    "lead": "Four services a person can actually use. Accounts come by invitation: there is no sign-up form, because the disk is finite.",
+    "open": "Open",
+    "addressLabel": "Also at"
+  },
+  "principles": {
+    "title": "How it runs",
+    "items": [
+      {
+        "title": "Our hardware",
+        "body": "The servers are ours and the disks are ours. A service that stops being useful is switched off, not kept alive to protect a subscription."
+      },
+      {
+        "title": "Nothing measured",
+        "body": "No analytics, no advertising pixels, no third-party scripts on these pages. The landing loads its own fonts and images or nothing at all."
+      },
+      {
+        "title": "Invitation only",
+        "body": "Access is granted by a person, not by a form. That is the whole abuse-prevention strategy, and it is why the quota can stay honest."
+      }
+    ]
+  },
+  "footer": {
+    "built": "Running on our own hardware since 2021.",
+    "contact": "Questions: write to the address on any service page.",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "language": "Language"
+  },
+  "a11y": {
+    "themeToggle": "Switch theme",
+    "languageSwitch": "Switch language",
+    "external": "opens in a new tab"
+  }
+}

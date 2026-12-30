@@ -1,0 +1,11 @@
+# Public: the landing itself.
+# Not public: the panel that shares this domain — /dash, /admin, /api/, /guide/,
+# and every subscription link under /s/. A crawler has no business there, and a
+# subscription token in an index is a leaked credential.
+User-agent: *
+Allow: /en/
+Allow: /ru/
+Allow: /_astro/
+Disallow: /
+
+Sitemap: https://nada.mu/sitemap-index.xml
