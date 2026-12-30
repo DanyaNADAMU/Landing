@@ -1,0 +1,105 @@
+name: Build
+
+# The landing has no image and no server of its own: the build produces a
+# directory of static files, and every job here answers one question about that
+# directory. Ansible delivers it (see docs/procedures/deploy.md); this workflow
+# never touches a host.
+#
+# Two gates run before the build and one after it. The one after is the
+# interesting one: it reads the HTML that would actually be served, where a
+# root-relative asset path or a third-party script is a real defect — on a
+# shared origin, invisible until a visitor gets a 404 from the panel next door.
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+      - 'fix/**'
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check / gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The copied stylesheet must match the Design repository byte for byte: a
+      # stale copy is invisible in review and obvious six months later.
+      - name: Style drift (tokens pin, no palette literals)
+        run: node scripts/check-style-drift.mjs
+
+      # Publication policy, not data entry: the page lists four services, and a
+      # fifth needs a decision before it needs a YAML line.
+      - name: Catalog (published services only)
+        run: node scripts/check-catalog.mjs
+
+      - name: Type check (astro check)
+        run: npm run check
+
+  build:
+    name: build / static output
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Built output (canonical, hreflang, no third-party, asset prefixes)
+        run: node scripts/check-html.mjs
+
+      # The delivery is a directory, so the artifact is the directory. Ansible
+      # unpacks it into a versioned release dir and flips a symlink.
+      - name: Package for delivery
+        run: |
+          set -euo pipefail
+          tar -C dist -czf landing-dist.tar.gz .
+          sha256sum landing-dist.tar.gz | tee landing-dist.tar.gz.sha256
+          du -sh landing-dist.tar.gz
+
+      - name: Upload the release artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: landing-dist
+          path: |
+            landing-dist.tar.gz
+            landing-dist.tar.gz.sha256
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,22 @@
+{
+  "branch_ruleset": {
+    "include": [
+      "~DEFAULT_BRANCH"
+    ],
+    "rules": [
+      "deletion",
+      "non_fast_forward",
+      "required_signatures",
+      "required_status_checks"
+    ]
+  },
+  "tag_ruleset": {
+    "include": [
+      "refs/tags/v*"
+    ],
+    "rules": [
+      "deletion",
+      "non_fast_forward"
+    ]
+  }
+}

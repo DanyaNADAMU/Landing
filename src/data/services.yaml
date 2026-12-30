@@ -1,0 +1,88 @@
+# The public service catalog.
+#
+# Deliberately a static file inside this repository, not an export from the
+# private Infra `services_registry` (ADR-0028 / plan decision D13): the landing
+# build must not depend on a private repository, and the registry knows about
+# twelve services of which seven are none of a visitor's business.
+#
+# What belongs here (decision D15): a service a stranger can act on. What does
+# not: `vault`, `auth`, `mon`, `cdn`, `git`, `lt`, `agent` — internal tooling is
+# not marketing, and listing it hands out a map of the surface for free.
+#
+# Adding an entry requires adding its id to scripts/check-catalog.mjs as well;
+# that gate is what stops the list from growing by accident.
+
+- id: cloud
+  name: cloud
+  url: https://cloud.nada.mu
+  address: cloud@nada.mu
+  # The order here is the order on the page: what a visitor most likely wants
+  # first. It is not alphabetical on purpose.
+  order: 1
+  en:
+    tagline: "Your files, on your terms"
+    summary: >-
+      A web file manager with WebDAV and a desktop sync client, on storage that
+      is not rented from anyone. Accounts are created by invitation, so the
+      quota is real and the disk is not shared with strangers.
+  ru:
+    tagline: "Ваши файлы на ваших условиях"
+    summary: >-
+      Веб-менеджер файлов с WebDAV и клиентом синхронизации, на диске, который
+      ни у кого не арендован. Аккаунты выдаются по приглашению, поэтому квота
+      настоящая, а диск не делится с посторонними.
+
+- id: send
+  name: send
+  url: https://send.nada.mu
+  address: send@nada.mu
+  order: 2
+  en:
+    tagline: "Share a secret that expires"
+    summary: >-
+      Paste text or a file and get a link. The content is encrypted in the
+      browser before it leaves your machine, and it is deleted after a set time
+      or a set number of reads — the server never sees the key.
+  ru:
+    tagline: "Секрет, который исчезает"
+    summary: >-
+      Вставьте текст или файл и получите ссылку. Содержимое шифруется в
+      браузере до отправки и удаляется через заданное время или после заданного
+      числа прочтений — сервер ключа не видит.
+
+- id: mail
+  name: mail
+  url: https://mail.nada.mu
+  address: "you@nada.mu"
+  order: 3
+  en:
+    tagline: "Mail you actually own"
+    summary: >-
+      IMAP, SMTP and webmail on one domain, with per-service addresses and
+      catch-all aliases. Spam and malware filtering run before delivery, and the
+      mailbox is a directory you can copy, not a service you rent.
+  ru:
+    tagline: "Почта, которая принадлежит вам"
+    summary: >-
+      IMAP, SMTP и веб-интерфейс на одном домене, с адресами под каждый сервис и
+      catch-all алиасами. Фильтрация спама и вредоносного кода работает до
+      доставки, а ящик — это каталог, который можно скопировать, а не сервис в
+      аренду.
+
+- id: meet
+  name: meet
+  url: https://meet.nada.mu
+  address: meet@nada.mu
+  order: 4
+  en:
+    tagline: "Rooms for voice and video"
+    summary: >-
+      Group calls with screen sharing in the browser, with no account needed to
+      join a room and no plugin to install. The media goes through our own
+      network, not through a platform that keeps a copy.
+  ru:
+    tagline: "Комнаты для голоса и видео"
+    summary: >-
+      Групповые звонки с демонстрацией экрана прямо в браузере: чтобы войти в
+      комнату, не нужен аккаунт и не нужно ничего устанавливать. Медиа идёт через
+      нашу сеть, а не через платформу, которая хранит копию.

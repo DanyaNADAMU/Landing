@@ -1,0 +1,171 @@
+---
+import "../styles/app.css";
+import duck from "../assets/duck.png";
+import { authUrl } from "../config";
+import { useTranslations, localizedPath, type Language } from "../i18n";
+
+interface Props {
+  lang: Language;
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+const t = useTranslations(lang);
+
+// Both locales are prefixed, so the canonical URL of a page is its own path.
+// `pathname` already ends in a slash because the site builds with
+// `trailingSlash: "always"`, which is also what nginx's `^~` alias expects.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const alternate = (code: Language) => new URL(localizedPath(code, Astro.url.pathname), Astro.site).href;
+
+// The theme is a class on <html>, and it is applied by a blocking inline script
+// before the first paint. Setting it in CSS or after hydration would flash the
+// wrong background on the slow mobile links this page is read over — the one
+// regression a theme switch actually causes.
+const themeScript = `(function(){try{
+  var m=document.cookie.match(/(?:^|;\\s*)park_theme=(light|dark)/);
+  var t=(m&&m[1])||localStorage.getItem("park_theme");
+  if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+  var r=document.documentElement;
+  r.classList.toggle("dark",t==="dark");
+  r.style.colorScheme=t;
+}catch(e){}})()`;
+---
+
+<!doctype html>
+<html lang={lang} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={alternate("en")} />
+    <link rel="alternate" hreflang="ru" href={alternate("ru")} />
+    <link rel="alternate" hreflang="x-default" href={alternate("en")} />
+
+    <link rel="icon" type="image/png" href={duck.src} />
+    <link rel="apple-touch-icon" href={duck.src} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nada.mu" />
+    <meta property="og:locale" content={lang === "ru" ? "ru_RU" : "en_US"} />
+    <meta property="og:locale:alternate" content={lang === "ru" ? "en_US" : "ru_RU"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(duck.src, Astro.site).href} />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Two literal colours here on purpose: this meta tag is read by the
+         browser chrome before any CSS is parsed, so it cannot be a token. -->
+    <meta name="theme-color" content="#faf9f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a231d" media="(prefers-color-scheme: dark)" />
+
+    <script is:inline set:html={themeScript} />
+  </head>
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg"
+    >
+      {t.nav.skip}
+    </a>
+
+    <header class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-6">
+      <a href={localizedPath(lang, "/")} class="flex items-center gap-3 rounded-md" aria-label="nada.mu">
+        <img src={duck.src} width="40" height="40" alt="" class="h-10 w-10" />
+        <span class="font-mono text-sm font-medium tracking-tight text-muted-foreground">nada.mu</span>
+      </a>
+
+      <nav class="flex items-center gap-2 text-sm">
+        <a
+          href="#services"
+          class="hidden rounded-md px-3 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+        >
+          {t.nav.services}
+        </a>
+        <a
+          href={authUrl}
+          class="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 font-medium transition-colors hover:bg-muted"
+        >
+          {t.nav.signin}
+        </a>
+      </nav>
+    </header>
+
+    <main id="main" class="mx-auto w-full max-w-5xl px-6 pb-16">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border">
+      <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <p>{t.footer.built}</p>
+        <div class="flex items-center gap-3">
+          <a
+            href={localizedPath(lang === "ru" ? "en" : "ru", Astro.url.pathname)}
+            class="rounded-md border border-border px-3 py-1.5 font-medium uppercase tracking-wider transition-colors hover:bg-muted hover:text-foreground"
+            hreflang={lang === "ru" ? "en" : "ru"}
+            aria-label={t.a11y.languageSwitch}
+          >
+            {lang === "ru" ? "en" : "ru"}
+          </a>
+          <button
+            type="button"
+            data-theme-toggle
+            class="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 font-medium transition-colors hover:bg-muted hover:text-foreground"
+            aria-label={t.a11y.themeToggle}
+          >
+            {/* The label is the theme in force, and both variants are in the
+                HTML with only one visible — `dark:hidden` / `hidden dark:inline`
+                resolve from the class the pre-paint script already set. Doing
+                it in CSS instead of JavaScript means no text change on load and
+                nothing to keep in sync, and the button is correct with scripting
+                off. */}
+            <span aria-hidden="true" class="dark:hidden">◑</span>
+            <span aria-hidden="true" class="hidden dark:inline">◐</span>
+            <span class="dark:hidden">{t.footer.themeLight}</span>
+            <span class="hidden dark:inline">{t.footer.themeDark}</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // The class is already correct before this runs (the blocking script in
+      // <head>). This only changes it, and stores the choice for the next page
+      // and for every other surface on the domain: `park_theme` is shared.
+      //
+      // The button's label and icon need no JavaScript at all — they are two
+      // elements selected by the `dark` class in CSS.
+      type Theme = "light" | "dark";
+
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+
+      function paint(theme: Theme) {
+        root.classList.toggle("dark", theme === "dark");
+        root.style.colorScheme = theme;
+      }
+
+      button?.addEventListener("click", () => {
+        const next: Theme = root.classList.contains("dark") ? "light" : "dark";
+        paint(next);
+        try {
+          localStorage.setItem("park_theme", next);
+        } catch {
+          /* storage can be blocked; the page still follows the system */
+        }
+      });
+
+      // A visitor who has not chosen follows the system: when the OS flips at
+      // sunset, an open tab follows instead of keeping the morning theme.
+      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
+        if (localStorage.getItem("park_theme")) return;
+        paint(event.matches ? "dark" : "light");
+      });
+    </script>
+  </body>
+</html>

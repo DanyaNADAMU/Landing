@@ -1,0 +1,27 @@
+{
+  "name": "landing",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "The park's public landing page — static Astro output served by nginx on the apex domain",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "gates": "node scripts/check-style-drift.mjs && node scripts/check-catalog.mjs && node scripts/check-html.mjs",
+    "verify": "npm run check && npm run gates && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "astro": "7.5.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/sitemap": "3.7.8",
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}
