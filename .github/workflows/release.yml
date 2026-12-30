@@ -1,0 +1,93 @@
+name: Release
+
+# Production release for the landing: the tag is the only trigger, because the
+# delivery of this repository is a signed artifact rather than a commit.
+#
+# The gate is the shared release-precheck: strict SemVer, a CHANGELOG section for
+# the tag, an SSH signature verified against this repository's .allowed_signers,
+# and an ancestry check against main. Nothing here can ship from a plain commit.
+#
+# The artifact is what Ansible deploys — `landing-dist.tar.gz` plus its sha256 —
+# attached to the GitHub release. `Infra`'s role `landing` downloads that asset
+# onto the controller and unpacks it, so production files are always the bytes a
+# signed tag produced.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  precheck:
+    uses: Danyanadamu/Workflows/.github/workflows/release-precheck.yml@v1
+    with:
+      base_branch: main
+
+  build:
+    name: build / release artifact
+    needs: precheck
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # A release runs the same gates as a branch build — a tag is not a licence
+      # to skip the checks a pull request passed.
+      - name: Style drift (tokens pin, no palette literals)
+        run: node scripts/check-style-drift.mjs
+
+      - name: Catalog (published services only)
+        run: node scripts/check-catalog.mjs
+
+      - name: Type check (astro check)
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      - name: Built output gate
+        run: node scripts/check-html.mjs
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          tar -C dist -czf landing-dist.tar.gz .
+          sha256sum landing-dist.tar.gz | tee landing-dist.tar.gz.sha256
+
+      - name: Publish the release with its artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          notes="$(mktemp)"
+          # The CHANGELOG section for this tag *is* the release note; the precheck
+          # has already proven that section exists.
+          awk -v tag="## [$TAG]" '
+            index($0, tag) == 1 { inside = 1; next }
+            inside && /^## \[/ { exit }
+            inside { print }
+          ' CHANGELOG.md > "$notes"
+
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --notes-file "$notes" \
+            landing-dist.tar.gz \
+            landing-dist.tar.gz.sha256
+
+          echo "published $TAG"
+          cat landing-dist.tar.gz.sha256
