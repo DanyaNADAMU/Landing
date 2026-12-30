@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A release pipeline that produces the artifact production deploys.** A signed
+  `vMAJOR.MINOR.PATCH` tag gates through the shared `release-precheck` (SemVer, a
+  CHANGELOG section, an SSH signature against `.allowed_signers`, ancestry from
+  `main`), re-runs every gate, and attaches `landing-dist.tar.gz` with its
+  sha256 to the GitHub release. `Infra`'s role `landing` downloads exactly that
+  asset, so what production serves is what a signed tag built.
+
+### Added
+
 - **The park's landing page exists.** An Astro static build at `/en/` and `/ru/`
   on `nada.mu`: what the park is, the four services a visitor can use (`cloud`,
   `send`, `mail`, `meet`), and how it runs. Colour, radii and type come from the
