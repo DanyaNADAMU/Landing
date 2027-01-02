@@ -1,10 +1,11 @@
 {
   "meta": {
     "title": "nada.mu — a small park of services",
-    "description": "Files, mail, expiring secrets and calls, running on hardware we own. Invitation only, no trackers, no advertising company in the middle."
+    "description": "Files, mail, expiring secrets, video calls, passwords and voice channels on hardware we own. Open registration, no trackers, no advertising company in the middle."
   },
   "nav": {
     "services": "Services",
+    "access": "Access",
     "principles": "Principles",
     "signin": "Sign in",
     "skip": "Skip to content"
@@ -12,15 +13,37 @@
   "hero": {
     "eyebrow": "nada.mu",
     "title": "A small park of services",
-    "lead": "Files, mail, secrets that expire and rooms to talk in — on hardware we own, reachable from anywhere, with nothing measured and nothing sold.",
+    "lead": "Files, mail, expiring secrets, calls, passwords and voice channels — on hardware we own, reachable from anywhere, with nothing measured and nothing sold.",
     "primary": "Sign in",
+    "register": "Create account",
     "secondary": "See what is here"
   },
   "services": {
     "title": "What is here",
-    "lead": "Four services a person can actually use. Accounts come by invitation: there is no sign-up form, because the disk is finite.",
+    "lead": "Six services anyone can reach. Registration is open for an account and mailbox; cloud storage and higher limits are granted by invitation.",
     "open": "Open",
     "addressLabel": "Also at"
+  },
+  "access": {
+    "title": "How to join",
+    "lead": "No phone number, no credit card, and no ad profile. Access starts small and grows only with trust.",
+    "items": [
+      {
+        "step": "01",
+        "title": "Open registration",
+        "body": "Confirm an external email address to create an account and receive your own mailbox at nada.mu, protected by optional TOTP or passkey."
+      },
+      {
+        "step": "02",
+        "title": "Extended access",
+        "body": "Personal cloud storage quotas and higher limits are assigned by invitation from a person, keeping the disks fast and predictable."
+      },
+      {
+        "step": "03",
+        "title": "Independent by design",
+        "body": "Every service runs on open-source software we operate ourselves. If you ever want to leave, your files and mailbox export cleanly."
+      }
+    ]
   },
   "principles": {
     "title": "How it runs",
@@ -34,8 +57,8 @@
         "body": "No analytics, no advertising pixels, no third-party scripts on these pages. The landing loads its own fonts and images or nothing at all."
       },
       {
-        "title": "Invitation only",
-        "body": "Access is granted by a person, not by a form. That is the whole abuse-prevention strategy, and it is why the quota can stay honest."
+        "title": "Human scale",
+        "body": "Abuse is handled by people, quotas and rate limits — not by invasive tracking, fingerprinting or handing user traffic to third-party brokers."
       }
     ]
   },

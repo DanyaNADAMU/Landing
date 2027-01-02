@@ -14,7 +14,7 @@ missed plus a routing table. Everything procedural lives in `docs/procedures/`.
 
 ## What this is
 
-Four public services and what the park is, in two languages, as static files.
+Six public services and what the park is, in two languages, as static files.
 It is a marketing surface, not an application: no login, no database, no
 client-side routing, no data of its own.
 
@@ -29,9 +29,10 @@ this site's URL layout is not a free choice — see `docs/procedures/deploy.md`.
   those three prefixes for this site. An asset referenced from the site root
   would be answered by the panel's `location /` — the built-output gate fails on
   it, because the failure is silent in a browser.
-- **The catalog is four services, not the park's twelve.** `cloud`, `send`,
-  `mail`, `meet` — see `scripts/check-catalog.mjs`. Adding one is a publication
-  decision: record it in `Infra/docs/plans/` first, then in the gate.
+- **The catalog is six public services.** `cloud`, `send`, `mail`, `meet`,
+  `vault`, `mumble` — see `scripts/check-catalog.mjs`. Adding one is a
+  publication decision: record it in `Infra/docs/plans/` first, then in the
+  gate and `src/content.config.ts`.
 - **No third-party request.** No analytics, no advertising pixel, no external
   font, no embed. The built-output gate fails on an external `<script src>`.
 - **Tokens are copied, never re-implemented.** `src/styles/tokens.css` is the

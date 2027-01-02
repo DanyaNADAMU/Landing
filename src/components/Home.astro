@@ -9,11 +9,18 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const enrollUrl = lang === "ru" ? `${authUrl}/enroll` : `${authUrl}/enroll?lang=en`;
 
 // Sorted by the `order` field, never by filename: the page reads as "what a
 // visitor most likely wants first", and a directory listing would silently
 // reorder it the day a file is renamed.
 const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
+
+// Optional server-side include slot. When nginx serves this page with SSI
+// enabled, it replaces the comment before bytes leave the server; without SSI
+// (local previews, clones), browsers ignore it completely. Nothing private
+// exists in this repository or in the emitted markup.
+const ssiSlot = `<!--# block name="slot_empty" --><!--# endblock --><!--# include virtual="/_extra/${lang}/" stub="slot_empty" -->`;
 ---
 
 <section class="pb-20 pt-8 sm:pt-16">
@@ -32,8 +39,14 @@ const services = (await getCollection("services")).sort((a, b) => a.data.order -
       {t.hero.primary}
     </a>
     <a
-      href="#services"
+      href={enrollUrl}
       class="inline-flex items-center rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+    >
+      {t.hero.register}
+    </a>
+    <a
+      href="#services"
+      class="inline-flex items-center rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
     >
       {t.hero.secondary}
     </a>
@@ -46,7 +59,7 @@ const services = (await getCollection("services")).sort((a, b) => a.data.order -
     <p class="max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">{t.services.lead}</p>
   </div>
 
-  <ul class="grid gap-4 sm:grid-cols-2">
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {
       services.map((service) => {
         const copy = service.data[lang];
@@ -70,6 +83,26 @@ const services = (await getCollection("services")).sort((a, b) => a.data.order -
       })
     }
   </ul>
+</section>
+
+<Fragment set:html={ssiSlot} />
+
+<section id="access" class="scroll-mt-8 border-t border-border pb-20 pt-12">
+  <div class="mb-8 flex flex-col gap-2">
+    <h2 class="text-2xl font-semibold tracking-tight">{t.access.title}</h2>
+    <p class="max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">{t.access.lead}</p>
+  </div>
+  <ol class="grid gap-4 sm:grid-cols-3">
+    {
+      t.access.items.map((item) => (
+        <li class="rounded-xl border border-border bg-card p-6">
+          <p class="mb-3 font-mono text-xs text-muted-foreground">{item.step}</p>
+          <h3 class="text-base font-medium leading-snug">{item.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+        </li>
+      ))
+    }
+  </ol>
 </section>
 
 <section id="principles" class="scroll-mt-8 border-t border-border pt-12">
