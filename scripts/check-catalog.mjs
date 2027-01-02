@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // The catalog gate.
 //
-// The landing lists four services (plan decision D15). That is a publication
-// decision, not a data-entry one, and the failure this gate prevents is quiet:
-// someone adds `vault` or `mon` to services.yaml because it "should be public
-// too", and the front page starts advertising the internal surface. A reviewer
-// reading a YAML diff sees a line; this sees a policy.
+// The landing lists six services. That is a publication decision, not a
+// data-entry one, and the failure this gate prevents is quiet: someone adds
+// `mon` or `agent` to services.yaml because it "should be public too", and the
+// front page starts advertising the internal surface. A reviewer reading a YAML
+// diff sees a line; this sees a policy.
 //
 // It also refuses a URL that is not one of the four published subdomains, so a
 // typo cannot point a card at a host that happens to answer.
@@ -17,7 +17,7 @@ const root = new URL("..", import.meta.url).pathname;
 // Changing this list is the decision. It is deliberately a literal in a script
 // rather than a variable in the data file: the point is that adding a service
 // takes a code review of the policy, not an edit to one YAML line.
-const PUBLISHED = new Set(["cloud", "send", "mail", "meet"]);
+const PUBLISHED = new Set(["cloud", "send", "mail", "meet", "vault", "mumble"]);
 
 // Hosts that must never appear anywhere in this repository's published data.
 // They exist, they answer, and a visitor has no business knowing they do.
@@ -25,7 +25,7 @@ const PUBLISHED = new Set(["cloud", "send", "mail", "meet"]);
 // `auth` is the one exception, and it is not a service in the catalog: it is
 // where the "Sign in" button goes. A visitor has to reach it or the page has no
 // purpose, and its hostname is not a secret — it answers to any probe.
-const INTERNAL = ["vault", "mon", "cdn", "git", "lt", "agent", "admin", "dash"];
+const INTERNAL = ["mon", "cdn", "git", "lt", "agent", "admin", "dash"];
 const ALLOWED_INTERNAL = [/^https:\/\/auth\.nada\.mu(\/|$)/];
 
 const problems = [];

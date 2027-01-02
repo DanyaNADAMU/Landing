@@ -30,8 +30,8 @@ const LOCALES = ["en", "ru"];
 const EXTERNAL_ALLOWED = [
   // The canonical and hreflang links point at this site's own absolute URLs.
   /^https:\/\/nada\.mu\/(en|ru)(\/|$)/,
-  // The four published services, and the sign-in portal.
-  /^https:\/\/(cloud|send|mail|meet)\.nada\.mu(\/|$)/,
+  // The six published services, and the sign-in portal.
+  /^https:\/\/(cloud|send|mail|meet|vault|mumble)\.nada\.mu(\/|$)/,
   /^https:\/\/auth\.nada\.mu(\/|$)/,
 ];
 

@@ -71,6 +71,17 @@ And the panel must be unchanged, which is checked in the same run: `/dash`
 redirects to sign-in exactly as before, and a subscription request still answers
 with the same bytes.
 
+## Optional server-side include slot
+
+The home template emits a neutral nginx SSI include marker (`/_extra/{en,ru}/`
+with an empty `stub="slot_empty"` block) after the public services section. This
+repository never stores any private or gated content: when the hosting nginx
+enables `ssi on;` with an internal `auth_request`-protected location, it can
+substitute host-rendered HTML server-side before responding, and set
+`Cache-Control: private, no-store` on `/en/` and `/ru/`. When SSI is off (local
+previews, clones), browsers ignore the comment and render the static page
+unchanged.
+
 ## What this site does not do
 
 No analytics, no external requests, no cookies of its own. The single stored

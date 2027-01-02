@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Published `vault` and `mumble` on the public landing** (six services in a
+  balanced 3×2 desktop grid), updated `src/content.config.ts`,
+  `scripts/check-catalog.mjs` and `scripts/check-html.mjs` accordingly.
+- **Added the "How to join" (`#access`) section** and a "Create account" hero
+  action pointing at `auth.nada.mu/enroll` (`?lang=en` for English), removing
+  the outdated "there is no sign-up form" copy.
+- **Added a neutral nginx SSI include slot** (`/_extra/{en,ru}/`, empty stub)
+  after `#services` so hosting can inject authenticated content server-side
+  without storing private data in this public repository.
+
 ## [v0.1.0] - 2026-12-30
 
 ### Added

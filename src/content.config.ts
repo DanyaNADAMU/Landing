@@ -15,7 +15,7 @@ const services = defineCollection({
   schema: z.object({
     // `id` is the subdomain, the mailbox local part and the name shown in the
     // UI — the park's triple-identity rule. It is not a display string.
-    id: z.enum(["cloud", "send", "mail", "meet"]),
+    id: z.enum(["cloud", "send", "mail", "meet", "vault", "mumble"]),
     name: z.string().min(1),
     url: z.string().url(),
     address: z.string().min(1),

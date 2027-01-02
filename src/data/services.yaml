@@ -1,16 +1,13 @@
 # The public service catalog.
 #
 # Deliberately a static file inside this repository, not an export from the
-# private Infra `services_registry` (ADR-0028 / plan decision D13): the landing
-# build must not depend on a private repository, and the registry knows about
-# twelve services of which seven are none of a visitor's business.
+# private Infra `services_registry` (ADR-0028): the landing build must not
+# depend on a private repository, and internal operator tooling is not part of
+# the public site.
 #
-# What belongs here (decision D15): a service a stranger can act on. What does
-# not: `vault`, `auth`, `mon`, `cdn`, `git`, `lt`, `agent` — internal tooling is
-# not marketing, and listing it hands out a map of the surface for free.
-#
-# Adding an entry requires adding its id to scripts/check-catalog.mjs as well;
-# that gate is what stops the list from growing by accident.
+# Adding an entry requires adding its id to scripts/check-catalog.mjs and
+# src/content.config.ts as well; that gate is what stops the list from growing
+# by accident.
 
 - id: cloud
   name: cloud
@@ -23,14 +20,14 @@
     tagline: "Your files, on your terms"
     summary: >-
       A web file manager with WebDAV and a desktop sync client, on storage that
-      is not rented from anyone. Accounts are created by invitation, so the
-      quota is real and the disk is not shared with strangers.
+      is not rented from anyone. Personal space is allocated by invitation, so
+      the quota is real and the disk is not shared with strangers.
   ru:
     tagline: "Ваши файлы на ваших условиях"
     summary: >-
       Веб-менеджер файлов с WebDAV и клиентом синхронизации, на диске, который
-      ни у кого не арендован. Аккаунты выдаются по приглашению, поэтому квота
-      настоящая, а диск не делится с посторонними.
+      ни у кого не арендован. Личное место выделяется по приглашению, поэтому
+      квота настоящая, а диск не делится с посторонними.
 
 - id: send
   name: send
@@ -86,3 +83,39 @@
       Групповые звонки с демонстрацией экрана прямо в браузере: чтобы войти в
       комнату, не нужен аккаунт и не нужно ничего устанавливать. Медиа идёт через
       нашу сеть, а не через платформу, которая хранит копию.
+
+- id: vault
+  name: vault
+  url: https://vault.nada.mu
+  address: vault@nada.mu
+  order: 5
+  en:
+    tagline: "Passwords sealed before upload"
+    summary: >-
+      A Bitwarden-compatible vault for logins, passkeys and one-time codes.
+      Everything is encrypted on your device before it leaves the browser, and
+      the server stores ciphertext it cannot open.
+  ru:
+    tagline: "Пароли, зашифрованные до отправки"
+    summary: >-
+      Bitwarden-совместимое хранилище для логинов, passkey и одноразовых кодов.
+      Всё шифруется на вашем устройстве до отправки — сервер хранит только
+      шифротекст, который не может открыть.
+
+- id: mumble
+  name: mumble
+  url: https://mumble.nada.mu
+  address: "mumble.nada.mu:64738"
+  order: 6
+  en:
+    tagline: "Always-on voice channels"
+    summary: >-
+      Lightweight, low-latency voice chat for desktop and mobile clients. No
+      browser tab eating memory, encrypted transport by default, and simple
+      channels for quick conversations or long sessions.
+  ru:
+    tagline: "Постоянные голосовые каналы"
+    summary: >-
+      Лёгкий голосовой чат с минимальной задержкой для компьютера и телефона.
+      Без тяжёлой вкладки в браузере, с шифрованием по умолчанию и простыми
+      каналами для коротких созвонов и долгих разговоров.
