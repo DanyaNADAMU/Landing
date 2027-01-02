@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.2.0] - 2027-01-02
+
 ### Added
 
 - **Published `vault` and `mumble` on the public landing** (six services in a
